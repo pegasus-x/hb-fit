@@ -21,16 +21,29 @@ export default function AppNavigator() {
     );
   }
 
-  return (
-    <NavigationContainer>
+ return (
+    <NavigationContainer
+      theme={{
+        dark: true,
+        colors: {
+          background: '#0A0A0F',
+          card: '#0A0A0F',
+          text: '#F0F0FA',
+          border: '#1E1E2E',
+          primary: '#00E5C8',
+          notification: '#00E5C8',
+        },
+      }}
+    >
       <Stack.Navigator
-        screenOptions={{ headerShown: false, animation: 'fade' }}
+        screenOptions={{ 
+          headerShown: false, 
+          animation: 'fade',
+          contentStyle: { backgroundColor: '#0A0A0F' },
+        }}
         initialRouteName={isAuthenticated ? 'Dashboard' : 'Login'}
       >
-        {/* Public */}
         <Stack.Screen name="Login" component={LoginScreen} />
-
-        {/* Protected — ProtectedRoute HOC inside DashboardScreen handles redirect */}
         <Stack.Screen name="Dashboard" component={DashboardScreen} />
       </Stack.Navigator>
     </NavigationContainer>
