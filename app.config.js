@@ -29,7 +29,7 @@ export default {
       package: "com.hbplus.fitness"
     },
     web: {
-      favicon: "./assets/favicon.png",
+      favicon: "./assets/favicon.svg",
       bundler: "metro",
       title: "HBPlus Fitness"
     },
