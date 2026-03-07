@@ -15,7 +15,9 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { ALLOWED_DOMAIN } from '../utils/domainValidator';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
+const isSmallScreen = width < 380;
+const CARD_MAX = 440;
 
 const GoogleIcon = () => (
   <View style={styles.googleIconWrap}>
@@ -32,6 +34,42 @@ const GoogleIcon = () => (
   </View>
 );
 
+const LoadingDots = () => {
+  const dot1 = useRef(new Animated.Value(0)).current;
+  const dot2 = useRef(new Animated.Value(0)).current;
+  const dot3 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const anim = (dot, delay) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(dot, { toValue: -6, duration: 250, useNativeDriver: true }),
+          Animated.timing(dot, { toValue: 0, duration: 250, useNativeDriver: true }),
+          Animated.delay(500),
+        ])
+      ).start();
+    anim(dot1, 0);
+    anim(dot2, 150);
+    anim(dot3, 300);
+  }, []);
+
+  const dotStyle = (anim) => ({
+    width: 5, height: 5, borderRadius: 3,
+    backgroundColor: '#00E5C8',
+    marginHorizontal: 2,
+    transform: [{ translateY: anim }],
+  });
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}>
+      <Animated.View style={dotStyle(dot1)} />
+      <Animated.View style={dotStyle(dot2)} />
+      <Animated.View style={dotStyle(dot3)} />
+    </View>
+  );
+};
+
 export default function LoginScreen({ navigation }) {
   const { login, authLoading, error, clearError, isAuthenticated } = useAuth();
 
@@ -47,21 +85,9 @@ export default function LoginScreen({ navigation }) {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1, duration: 800,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0, duration: 700, delay: 100,
-        easing: Easing.out(Easing.back(1.1)),
-        useNativeDriver: true,
-      }),
-      Animated.timing(badgeAnim, {
-        toValue: 1, duration: 600, delay: 400,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 800, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 700, delay: 100, easing: Easing.out(Easing.back(1.1)), useNativeDriver: true }),
+      Animated.timing(badgeAnim, { toValue: 1, duration: 600, delay: 400, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start();
 
     Animated.loop(
@@ -74,7 +100,6 @@ export default function LoginScreen({ navigation }) {
 
   const handlePressIn = () => Animated.spring(pulseAnim, { toValue: 0.97, useNativeDriver: true }).start();
   const handlePressOut = () => Animated.spring(pulseAnim, { toValue: 1, friction: 3, useNativeDriver: true }).start();
-
   const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.65] });
 
   return (
@@ -89,6 +114,7 @@ export default function LoginScreen({ navigation }) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
       >
         <Animated.View style={[styles.card, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
@@ -100,7 +126,6 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.logoPlus}>+</Text>
           </View>
 
-          {/* Headline */}
           <Text style={styles.headline}>Welcome back</Text>
           <Text style={styles.subline}>
             Sign in with your{' '}
@@ -108,7 +133,6 @@ export default function LoginScreen({ navigation }) {
             account to continue
           </Text>
 
-          {/* Divider */}
           <View style={styles.divider} />
 
           {/* Domain badge */}
@@ -117,7 +141,7 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.domainBadgeText}>Restricted to @{ALLOWED_DOMAIN}</Text>
           </Animated.View>
 
-          {/* Error message */}
+          {/* Error */}
           {error ? (
             <Animated.View style={[styles.errorBox, { opacity: fadeAnim }]}>
               <Text style={styles.errorIcon}>⚠</Text>
@@ -128,7 +152,7 @@ export default function LoginScreen({ navigation }) {
             </Animated.View>
           ) : null}
 
-          {/* Google Sign-In Button */}
+          {/* Google Button */}
           <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
             <TouchableOpacity
               style={[styles.googleBtn, authLoading && styles.googleBtnDisabled]}
@@ -180,47 +204,13 @@ export default function LoginScreen({ navigation }) {
   );
 }
 
-const LoadingDots = () => {
-  const dot1 = useRef(new Animated.Value(0)).current;
-  const dot2 = useRef(new Animated.Value(0)).current;
-  const dot3 = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const anim = (dot, delay) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(delay),
-          Animated.timing(dot, { toValue: -6, duration: 250, useNativeDriver: true }),
-          Animated.timing(dot, { toValue: 0, duration: 250, useNativeDriver: true }),
-          Animated.delay(500),
-        ])
-      ).start();
-    anim(dot1, 0);
-    anim(dot2, 150);
-    anim(dot3, 300);
-  }, []);
-
-  const dotStyle = (anim) => ({
-    width: 5, height: 5, borderRadius: 3,
-    backgroundColor: '#00E5C8',
-    marginHorizontal: 2,
-    transform: [{ translateY: anim }],
-  });
-
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}>
-      <Animated.View style={dotStyle(dot1)} />
-      <Animated.View style={dotStyle(dot2)} />
-      <Animated.View style={dotStyle(dot3)} />
-    </View>
-  );
-};
-
-const isSmallScreen = width < 380;
-const CARD_MAX = 440;
-
 const styles = StyleSheet.create({
   root: {
+    flex: 1,
+    backgroundColor: '#0A0A0F',
+    ...(Platform.OS === 'web' ? { minHeight: '100vh' } : {}),
+  },
+  scroll: {
     flex: 1,
     backgroundColor: '#0A0A0F',
   },
@@ -228,8 +218,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: isSmallScreen ? 16 : 20,
+    paddingHorizontal: isSmallScreen ? 12 : 16,
     paddingVertical: 40,
+    backgroundColor: '#0A0A0F',
+    ...(Platform.OS === 'web' ? { minHeight: '100vh' } : {}),
   },
   gridOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -243,29 +235,18 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     ...(Platform.OS === 'web' ? { filter: 'blur(100px)' } : {}),
   },
-  orbTL: {
-    width: 350, height: 350,
-    top: -80, left: -80,
-    backgroundColor: '#00E5C818',
-  },
-  orbBR: {
-    width: 350, height: 350,
-    bottom: -80, right: -80,
-    backgroundColor: '#7C3AED18',
-  },
-  orbCenter: {
-    width: 250, height: 250,
-    top: '40%', left: '30%',
-    backgroundColor: '#00E5C808',
-  },
+  orbTL: { width: 350, height: 350, top: -80, left: -80, backgroundColor: '#00E5C818' },
+  orbBR: { width: 350, height: 350, bottom: -80, right: -80, backgroundColor: '#7C3AED18' },
+  orbCenter: { width: 250, height: 250, top: '40%', left: '30%', backgroundColor: '#00E5C808' },
   card: {
     width: '100%',
     maxWidth: CARD_MAX,
     backgroundColor: '#13131A',
     borderRadius: 24,
-    padding: isSmallScreen ? 24 : 36,
+    padding: isSmallScreen ? 20 : 32,
     borderWidth: 1,
     borderColor: '#1E1E2E',
+    alignSelf: 'center',
     ...(Platform.OS === 'web' ? {
       boxShadow: '0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03)',
     } : {
@@ -275,136 +256,56 @@ const styles = StyleSheet.create({
       elevation: 15,
     }),
   },
-  logoWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 28,
-  },
-  logoMark: {
-    width: 44, height: 44,
-    borderRadius: 12,
-    backgroundColor: '#00E5C8',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logoMarkText: {
-    fontSize: 18, fontWeight: '800',
-    color: '#0A0A0F', letterSpacing: -0.5,
-  },
-  logoPlus: {
-    fontSize: 32, fontWeight: '300',
-    color: '#00E5C8', marginLeft: 4, lineHeight: 40,
-  },
-  headline: {
-    fontSize: isSmallScreen ? 24 : 28,
-    fontWeight: '700',
-    color: '#F0F0FA',
-    letterSpacing: -0.8,
-    marginBottom: 8,
-  },
-  subline: {
-    fontSize: isSmallScreen ? 13 : 15,
-    color: '#6B7280',
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  domainHighlight: {
-    color: '#00E5C8',
-    fontWeight: '600',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#1E1E2E',
-    marginBottom: 20,
-  },
+  logoWrap: { flexDirection: 'row', alignItems: 'center', marginBottom: 28 },
+  logoMark: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#00E5C8', justifyContent: 'center', alignItems: 'center' },
+  logoMarkText: { fontSize: 18, fontWeight: '800', color: '#0A0A0F', letterSpacing: -0.5 },
+  logoPlus: { fontSize: 32, fontWeight: '300', color: '#00E5C8', marginLeft: 4, lineHeight: 40 },
+  headline: { fontSize: isSmallScreen ? 22 : 28, fontWeight: '700', color: '#F0F0FA', letterSpacing: -0.8, marginBottom: 8 },
+  subline: { fontSize: isSmallScreen ? 13 : 15, color: '#6B7280', lineHeight: 22, marginBottom: 20 },
+  domainHighlight: { color: '#00E5C8', fontWeight: '600' },
+  divider: { height: 1, backgroundColor: '#1E1E2E', marginBottom: 20 },
   domainBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#00E5C810',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: '#00E5C820',
-    marginBottom: 24,
-    alignSelf: 'flex-start',
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#00E5C810', borderRadius: 8,
+    paddingVertical: 8, paddingHorizontal: 12,
+    borderWidth: 1, borderColor: '#00E5C820',
+    marginBottom: 24, alignSelf: 'flex-start',
   },
-  domainDot: {
-    width: 6, height: 6,
-    borderRadius: 3,
-    backgroundColor: '#00E5C8',
-    marginRight: 8,
-  },
-  domainBadgeText: {
-    fontSize: 12, color: '#00E5C8',
-    fontWeight: '500', letterSpacing: 0.3,
-  },
+  domainDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#00E5C8', marginRight: 8 },
+  domainBadgeText: { fontSize: 12, color: '#00E5C8', fontWeight: '500', letterSpacing: 0.3 },
   errorBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: '#FF4D4F15',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#FF4D4F40',
-    padding: 12,
-    marginBottom: 20,
+    flexDirection: 'row', alignItems: 'flex-start',
+    backgroundColor: '#FF4D4F15', borderRadius: 10,
+    borderWidth: 1, borderColor: '#FF4D4F40',
+    padding: 12, marginBottom: 20,
   },
   errorIcon: { fontSize: 14, color: '#FF6B6B', marginRight: 8, marginTop: 1 },
   errorText: { flex: 1, fontSize: 13, color: '#FF9090', lineHeight: 19 },
   errorClose: { padding: 2, marginLeft: 8 },
   errorCloseText: { color: '#FF6B6B', fontSize: 13 },
   googleBtn: {
-    backgroundColor: '#F8F8FF',
-    borderRadius: 12,
+    backgroundColor: '#F8F8FF', borderRadius: 12,
     paddingVertical: isSmallScreen ? 12 : 14,
     paddingHorizontal: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center', justifyContent: 'center',
     marginBottom: 20,
-    ...(Platform.OS === 'web' ? {
-      cursor: 'pointer',
-      transition: 'all 0.2s ease',
-      boxShadow: '0 4px 20px rgba(0,229,200,0.15)',
-    } : {}),
+    ...(Platform.OS === 'web' ? { cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(0,229,200,0.15)' } : {}),
   },
   googleBtnDisabled: { opacity: 0.7, backgroundColor: '#1E1E2E' },
   googleBtnInner: { flexDirection: 'row', alignItems: 'center' },
   loadingRow: { flexDirection: 'row', alignItems: 'center' },
-  googleIconWrap: {
-    marginRight: 12, width: 20, height: 20,
-    justifyContent: 'center', alignItems: 'center',
-  },
+  googleIconWrap: { marginRight: 12, width: 20, height: 20, justifyContent: 'center', alignItems: 'center' },
   googleG: { fontSize: 16, fontWeight: '700', color: '#4285F4' },
-  googleBtnText: {
-    fontSize: isSmallScreen ? 14 : 15,
-    fontWeight: '600', color: '#1A1A2E', letterSpacing: 0.1,
-  },
-  securityRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 12,
-    marginBottom: 20,
-  },
+  googleBtnText: { fontSize: isSmallScreen ? 14 : 15, fontWeight: '600', color: '#1A1A2E', letterSpacing: 0.1 },
+  securityRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 20, flexWrap: 'wrap' },
   securityBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1A1A28',
-    borderRadius: 6,
-    paddingVertical: 5,
-    paddingHorizontal: 8,
-    borderWidth: 1,
-    borderColor: '#2A2A3E',
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#1A1A28', borderRadius: 6,
+    paddingVertical: 5, paddingHorizontal: 8,
+    borderWidth: 1, borderColor: '#2A2A3E',
   },
   securityIcon: { fontSize: 10, marginRight: 4 },
   securityText: { fontSize: 10, color: '#4B5563', fontWeight: '500' },
-  footnote: {
-    fontSize: 11, color: '#3D3D55',
-    textAlign: 'center', lineHeight: 17,
-  },
-  footer: {
-    marginTop: 24,
-    fontSize: 11,
-    color: '#2A2A3E',
-    textAlign: 'center',
-  },
+  footnote: { fontSize: 11, color: '#3D3D55', textAlign: 'center', lineHeight: 17 },
+  footer: { marginTop: 24, fontSize: 11, color: '#2A2A3E', textAlign: 'center' },
 });
