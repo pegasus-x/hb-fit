@@ -32,7 +32,7 @@
 ## ✦ Project Structure
 
 ```
-hbplus-auth/
+hbplus/
 ├── App.js                          # Root component
 ├── index.js                        # Expo entry point
 ├── app.config.js                   # Expo + env config (reads from env variables)
