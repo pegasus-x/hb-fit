@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Dark background -->
+  <rect width="32" height="32" rx="8" fill="#0A0A0F"/>
+  
+  <!-- Dumbbell shape -->
+  <!-- Left plate -->
+  <rect x="2" y="11" width="4" height="10" rx="2" fill="#00E5C8"/>
+  <!-- Left bar connector -->
+  <rect x="6" y="14" width="4" height="4" rx="1" fill="#00E5C8"/>
+  <!-- Center bar -->
+  <rect x="10" y="15" width="12" height="2" rx="1" fill="#00E5C8"/>
+  <!-- Right bar connector -->
+  <rect x="22" y="14" width="4" height="4" rx="1" fill="#00E5C8"/>
+  <!-- Right plate -->
+  <rect x="26" y="11" width="4" height="10" rx="2" fill="#00E5C8"/>
+</svg>
