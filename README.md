@@ -2,6 +2,8 @@
 
 > A production-ready React Native (+ React Native for Web) application with Google OAuth 2.0 and strict domain-based access control. One codebase runs on Android, iOS, and Web.
 
+🌐 **Live Demo:** [hb-fit.netlify.app](https://hb-fit.netlify.app)
+
 ---
 
 ## ✦ Screenshots
@@ -16,12 +18,13 @@
 
 | Layer | Technology |
 |---|---|
-| Framework | React Native + Expo SDK 51 |
+| Framework | React Native + Expo SDK 54 |
 | Web Support | React Native Web |
 | Authentication | Google OAuth 2.0 via Firebase Auth |
 | Database | Cloud Firestore |
 | Navigation | React Navigation v6 |
 | State Management | React Context API + Hooks |
+| Deployment | Netlify (Web) |
 | Platform | Android · iOS · Web (single codebase) |
 
 ---
@@ -32,9 +35,11 @@
 hbplus-auth/
 ├── App.js                          # Root component
 ├── index.js                        # Expo entry point
-├── app.json                        # Expo + env config
+├── app.config.js                   # Expo + env config (reads from env variables)
 ├── package.json
 ├── babel.config.js
+├── web/
+│   └── index.html                  # Custom web entry point
 └── src/
     ├── context/
     │   └── AuthContext.js          # Global auth state, login/logout logic
@@ -86,7 +91,7 @@ Set auth state → navigate to Dashboard
 The core logic lives in `src/utils/domainValidator.js`:
 
 ```js
-export const ALLOWED_DOMAIN = 'hbplus.fit'; // configured in app.json
+export const ALLOWED_DOMAIN = Constants.expoConfig?.extra?.ALLOWED_DOMAIN || 'hbplus.fit';
 
 export const validateEmailDomain = (email) => {
   const domain = email.trim().toLowerCase().split('@')[1];
@@ -104,7 +109,7 @@ export const validateEmailDomain = (email) => {
 - Validation runs **before** any user data is stored.
 - If the domain doesn't match, `auth.signOut()` is called immediately — the Firebase session is terminated.
 - The error is surfaced in the UI. No user record is ever written to Firestore for disallowed domains.
-- The allowed domain is configurable via `app.json → extra.ALLOWED_DOMAIN` — no code changes needed.
+- The allowed domain is fully configurable via environment variables — **no code changes needed.**
 
 ---
 
@@ -133,54 +138,62 @@ Role is stored in Firestore at `users/{uid}.role` and re-hydrated on every sessi
 ### Step 1 — Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/hbplus-auth.git
-cd hbplus-auth
+git clone https://github.com/pegasus-x/hb-fit.git
+cd hb-fit
 npm install
 ```
 
 ---
 
-### Step 2 — Firebase Setup
+### Step 2 — Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+ALLOWED_DOMAIN=hbplus.fit
+ADMIN_EMAIL=admin@hbplus.fit
+FIREBASE_API_KEY=your_api_key
+FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+FIREBASE_APP_ID=your_app_id
+GOOGLE_CLIENT_ID_WEB=your_web_client_id.apps.googleusercontent.com
+```
+
+> ⚠️ Never commit `.env` to version control. It is listed in `.gitignore`.
+
+---
+
+### Step 3 — Firebase Setup
 
 1. Go to [Firebase Console](https://console.firebase.google.com) → **Create project**
 2. Enable **Authentication** → Sign-in methods → **Google** → Enable
 3. Create **Firestore Database** (start in test mode for development)
-4. Register a **Web App** in Project Settings → copy the config values
+4. Register a **Web App** in Project Settings → copy the config values into `.env`
 
 **Authorized domains** (Firebase Console → Auth → Settings → Authorized domains):
 - Add `localhost` (for dev)
-- Add your production domain
+- Add your production domain (e.g. `your-app.netlify.app`)
 
 ---
 
-### Step 3 — Google OAuth Credentials
+### Step 4 — Google OAuth Credentials
 
 Go to [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials:
 
-- **Web client**: Authorized redirect URIs → add `https://YOUR_PROJECT.firebaseapp.com/__/auth/handler`
-- **Android client**: package name = `com.hbplus.auth`
-- **iOS client**: bundle ID = `com.hbplus.auth`
+**Authorized JavaScript Origins:**
+```
+http://localhost:8081
+https://your-app.netlify.app
+```
 
----
-
-### Step 4 — Configure Environment
-
-Edit `app.json` → `extra` section:
-
-```json
-{
-  "extra": {
-    "ALLOWED_DOMAIN": "hbplus.fit",
-    "ADMIN_EMAIL": "admin@hbplus.fit",
-    "FIREBASE_API_KEY": "AIzaSy...",
-    "FIREBASE_AUTH_DOMAIN": "your-project.firebaseapp.com",
-    "FIREBASE_PROJECT_ID": "your-project-id",
-    "FIREBASE_STORAGE_BUCKET": "your-project.appspot.com",
-    "FIREBASE_MESSAGING_SENDER_ID": "123456789",
-    "FIREBASE_APP_ID": "1:123:web:abc",
-    "GOOGLE_CLIENT_ID_WEB": "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com"
-  }
-}
+**Authorized Redirect URIs:**
+```
+https://your-project.firebaseapp.com/__/auth/handler
+http://localhost:8081
+https://your-app.netlify.app
+https://your-app.netlify.app/__/auth/handler
 ```
 
 ---
@@ -191,12 +204,20 @@ Edit `app.json` → `extra` section:
 # Web (browser)
 npx expo start --web
 
-# Android emulator
-npx expo start --android
-
-# iOS simulator (macOS only)
-npx expo start --ios
+# Android / iOS via Expo Go
+npx expo start --tunnel
 ```
+
+---
+
+### Step 6 — Deploy to Netlify
+
+1. Push repo to GitHub
+2. Connect repo in [Netlify](https://netlify.com)
+3. Set build command: `npx expo export --platform web`
+4. Set publish directory: `dist`
+5. Add all environment variables in Netlify → Site Settings → Environment Variables
+6. Deploy!
 
 ---
 
@@ -204,13 +225,13 @@ npx expo start --ios
 
 ### Protected Routes
 - `AppNavigator` sets `initialRouteName` based on `isAuthenticated`
-- `ProtectedRoute` component wraps the Dashboard and redirects unauthenticated navigation attempts to Login
+- `ProtectedRoute` component wraps the Dashboard and redirects unauthenticated users to Login
 - Direct URL access to `/Dashboard` without a session redirects to Login
 
 ### Token Handling
 - Firebase ID tokens are managed entirely by the Firebase SDK
-- Tokens are stored in Firebase's own secure storage per platform
 - `onAuthStateChanged` listener re-validates session on every app load
+- AsyncStorage used for native session persistence
 
 ### Domain Enforcement (Defense in Depth)
 1. **Client-side** — validation in `AuthContext.handleSignInResult` before state is set
@@ -218,7 +239,6 @@ npx expo start --ios
 3. **Firestore rules (recommended)** — add server-side rules:
 
 ```js
-// firestore.rules
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -242,6 +262,9 @@ service cloud.firestore {
 | `FIREBASE_API_KEY` | Firebase Web API Key |
 | `FIREBASE_AUTH_DOMAIN` | `project.firebaseapp.com` |
 | `FIREBASE_PROJECT_ID` | Firebase Project ID |
+| `FIREBASE_STORAGE_BUCKET` | Firebase Storage Bucket |
+| `FIREBASE_MESSAGING_SENDER_ID` | Firebase Messaging Sender ID |
+| `FIREBASE_APP_ID` | Firebase App ID |
 | `GOOGLE_CLIENT_ID_WEB` | OAuth 2.0 Web Client ID |
 
 ---
@@ -266,10 +289,19 @@ users/
 
 | Feature | Web | Android | iOS |
 |---|---|---|---|
-| Google Sign-In | Popup | Redirect | Redirect |
-| SVG Google icon | Native SVG | Text fallback | Text fallback |
-| Blur effects | CSS filter | Not rendered | Not rendered |
-| Secure storage | Firebase IndexedDB | Expo SecureStore | Keychain |
+| Google Sign-In | ✅ Firebase Popup | ✅ Expo Go (tunnel) | ✅ Expo Go (tunnel) |
+| SVG Google icon | ✅ Native SVG | Text fallback | Text fallback |
+| Blur effects | ✅ CSS filter | Not rendered | Not rendered |
+| Secure storage | Firebase IndexedDB | AsyncStorage | AsyncStorage |
+| Deployed | ✅ Netlify | Via Expo Go | Via Expo Go |
+
+---
+
+## ✦ Mobile Limitation Note
+
+> Google OAuth on native mobile (Android/iOS) via **Expo Go** requires additional configuration. The web version is fully functional and demonstrates all features including domain validation, role-based access, and protected routes.
+>
+> For full native mobile support, a standalone build using **EAS Build** with a proper Android/iOS OAuth client ID would be required. The domain configuration (`ALLOWED_DOMAIN`) is environment-variable driven — switching from `gmail.com` (test) to `hbplus.fit` (production) requires only a single config change with no code modifications.
 
 ---
 
