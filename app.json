@@ -41,15 +41,15 @@
       "expo-web-browser"
     ],
     "extra": {
-      "ALLOWED_DOMAIN": "gmail.com",
-      "ADMIN_EMAIL": "ratiranjan298@gmail.com",
-      "FIREBASE_API_KEY": "AIzaSyBqIeMQUA6xmjTp08nCj-QQCu79dMygXYo",
-      "FIREBASE_AUTH_DOMAIN": "hb-plus-b6a24.firebaseapp.com",
-      "FIREBASE_PROJECT_ID": "hb-plus-b6a24",
-      "FIREBASE_STORAGE_BUCKET": "hb-plus-b6a24.firebasestorage.app",
-      "FIREBASE_MESSAGING_SENDER_ID": "362930938678",
-      "FIREBASE_APP_ID": "1:362930938678:web:4c1cfa7472425f147ec997",
-      "GOOGLE_CLIENT_ID_WEB": "362930938678-sij5n5bd3up6rloske9nqc2bqor5hnnk.apps.googleusercontent.com"
-    }
+  "ALLOWED_DOMAIN": "gmail.com",
+  "ADMIN_EMAIL": "admin@example.com",
+  "FIREBASE_API_KEY": "YOUR_FIREBASE_API_KEY",
+  "FIREBASE_AUTH_DOMAIN": "YOUR_PROJECT.firebaseapp.com",
+  "FIREBASE_PROJECT_ID": "YOUR_PROJECT_ID",
+  "FIREBASE_STORAGE_BUCKET": "YOUR_PROJECT.appspot.com",
+  "FIREBASE_MESSAGING_SENDER_ID": "YOUR_SENDER_ID",
+  "FIREBASE_APP_ID": "YOUR_APP_ID",
+  "GOOGLE_CLIENT_ID_WEB": "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com"
+   }
   }
 }
